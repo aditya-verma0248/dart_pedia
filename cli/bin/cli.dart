@@ -1,4 +1,5 @@
-import 'dart:io';
+import 'dart:io'; // FIX: required for stdin / stdout / stderr
+
 const version = '0.0.1';
 
 void main(List<String> arguments) {
@@ -9,24 +10,35 @@ void main(List<String> arguments) {
   } else if (arguments.first == 'search') {
     final inputArgs = arguments.length > 1 ? arguments.sublist(1) : null;
     searchWikipedia(inputArgs);
-    // print('Search command recognized!');
   } else {
     printUsage();
   }
 }
 
-void searchWikipedia(List<String>? arguments){
+void searchWikipedia(List<String>? arguments) {
   final String articleTitle;
   if (arguments == null || arguments.isEmpty) {
-    print('Please provide an article title.');
-    articleTitle = 'stdin.readLineSync()??';
+    // FIX: was 'stdin.readLineSync()??' (a string literal). Now reads real stdin.
+    stdout.write('Please provide an article title: ');
+    final String? input = stdin.readLineSync(); // String? — null on EOF
+    if (input == null || input.trim().isEmpty) {
+      stderr.writeln('No title entered. Nothing to search.');
+      return;
+    }
+    articleTitle = input.trim();
   } else {
-    articleTitle = arguments.join(' ');
+    final String joined = arguments.join(' ').trim();
+    // FIX: reject empty/whitespace-only titles, e.g. `search ""`
+    if (joined.isEmpty) {
+      stderr.writeln('Article title cannot be empty.');
+      return;
+    }
+    articleTitle = joined;
   }
-  //print('Current article title: $articleTitle');
- print('Looking up articles about "$articleTitle". Please wait.');
+  print('Looking up articles about "$articleTitle". Please wait.');
   print('Here ya go!');
-  print('(Pretend this is an artice about "$articleTitle")');
+  // FIX: typo "artice" -> "article" (still a stub until real search is built)
+  print('(Pretend this is an article about "$articleTitle")');
 }
 
 void printUsage() {
